@@ -17,6 +17,8 @@ const {
     isFetching,
     isFetchingMergeTo,
     selectedBlockName,
+    usesBalanceMode,
+    showBuilderFields,
     showOneExtraDropdown,
     showTwoExtraDropdowns,
     fileTypeOptions,
@@ -65,8 +67,7 @@ const {
                                 </svg>
                             </div>
                             <h2 class="text-base font-semibold text-slate-800">Block & Type Selection</h2>
-                            <span
-                                v-if="form.sub_option_2 == '1' || form.sub_option_2 == '2' || form.sub_option_2 == '3' || (form.sub_option_1 == '6' && form.sub_option_2 == '4')">
+                            <span v-if="usesBalanceMode">
                                 Balance: {{ form.balance }}
                             </span>
                         </div>
@@ -249,7 +250,7 @@ const {
                                     v-model="form.received_downpayment" disabled />
                             </div>
 
-                            <template v-if="selectedBlockName === 'Blue World Convenience Mall'">
+                            <template v-if="showBuilderFields">
                                 <div>
                                     <InputLabel for="sub_category" value="Sub Category" class="label" />
                                     <TextInput id="sub_category" type="text" class="mt-1 bg-slate-50"

@@ -27,6 +27,7 @@ const navSections = [
             { name: 'Forms', href: route('forms.index'), icon: 'document', routeName: 'forms.index' },
             { name: 'Open To Byname', href: route('invoices.index'), icon: 'document', routeName: 'invoices.index' },
             // { name: 'Merger Types', href: route('invoice-merger-types.index'), icon: 'document', routeName: 'invoice-merger-types.index' },
+            { name: 'Merger Rules', href: route('block-merger-rules.index'), icon: 'document', routeName: 'block-merger-rules.*' },
             { name: 'Mergers', href: route('mergers.index'), icon: 'document', routeName: 'mergers.index' },
             { name: 'APR', href: route('aprs.index'), icon: 'document', routeName: 'aprs.index' },
         ],

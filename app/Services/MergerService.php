@@ -32,7 +32,9 @@ class MergerService
     public function getCreateData(): array
     {
         $boxNo = now()->format('dmy');
-        $blocks = Block::whereHas('modules', function ($query) {
+        $blocks = Block::with(['mergerRules' => function ($query) {
+            $query->where('is_active', true)->orderBy('id');
+        }])->whereHas('modules', function ($query) {
             $query->where('module_name', 'merger');
         })->where(function ($query) {
             $query->whereDoesntHave('blockRoles')

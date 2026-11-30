@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/mergers/fetch-main-app-data', [\App\Http\Controllers\MergerController::class, 'fetchMainAppData'])->name('mergers.fetch-main-app-data');
     Route::get('/mergers/fetch-merge-to-data', [\App\Http\Controllers\MergerController::class, 'fetchMergeToData'])->name('mergers.fetch-merge-to-data');
     Route::resource('mergers', \App\Http\Controllers\MergerController::class);
+    Route::resource('block-merger-rules', \App\Http\Controllers\BlockMergerRuleController::class)->except(['show']);
 
     // ─── APR Routes ───────//
     Route::get('/aprs/fetch-main-app-data', [\App\Http\Controllers\AprController::class, 'fetchMainAppData'])->name('aprs.fetch-main-app-data');
