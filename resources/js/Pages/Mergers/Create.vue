@@ -16,6 +16,7 @@ const {
     form,
     isFetching,
     isFetchingMergeTo,
+    selectedBlockName,
     showOneExtraDropdown,
     showTwoExtraDropdowns,
     fileTypeOptions,
@@ -64,7 +65,8 @@ const {
                                 </svg>
                             </div>
                             <h2 class="text-base font-semibold text-slate-800">Block & Type Selection</h2>
-                            <span v-if="form.sub_option_2 == '1' || form.sub_option_2 == '2' || form.sub_option_2 == '3'">
+                            <span
+                                v-if="form.sub_option_2 == '1' || form.sub_option_2 == '2' || form.sub_option_2 == '3' || (form.sub_option_1 == '6' && form.sub_option_2 == '4')">
                                 Balance: {{ form.balance }}
                             </span>
                         </div>
@@ -246,6 +248,20 @@ const {
                                 <TextInput id="received_downpayment" type="number" step="0.01" class="mt-1"
                                     v-model="form.received_downpayment" disabled />
                             </div>
+
+                            <template v-if="selectedBlockName === 'Blue World Convenience Mall'">
+                                <div>
+                                    <InputLabel for="sub_category" value="Sub Category" class="label" />
+                                    <TextInput id="sub_category" type="text" class="mt-1 bg-slate-50"
+                                        v-model="form.sub_category" readonly disabled />
+                                </div>
+
+                                <div>
+                                    <InputLabel for="builder_type" value="Builder Type" class="label" />
+                                    <TextInput id="builder_type" type="text" class="mt-1 bg-slate-50"
+                                        v-model="form.builder_type" readonly disabled />
+                                </div>
+                            </template>
                         </div>
                     </div>
 

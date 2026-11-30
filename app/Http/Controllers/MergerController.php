@@ -68,6 +68,8 @@ class MergerController extends Controller
                 'legder_plot_price' => $request->ledger_plot_price ?? 0,
                 'sum_payment' => $request->sum_payment ?? 0,
                 'received_downpayment' => $request->received_downpayment ?? 0,
+                'sub_category' => $request->sub_category,
+                'builder_type' => $request->builder_type,
 
                 'box_no' => $request->box_no,
                 'tracking_code' => $request->tracking_code,
@@ -121,6 +123,50 @@ class MergerController extends Controller
         ]);
 
         $block = \App\Models\Block::find($request->society_id);
+
+        if ($block && $block->name === 'Blue World Convenience Mall') {
+            if ($request->is_open == '6' && $request->merging_type == '4') {
+                $response = \Illuminate\Support\Facades\Http::withHeaders([
+                    'Content-Type' => 'application/json',
+                    'Authorization' => '6XesrAM2Nu',
+                ])->get('http://202.166.160.200:9099/api/App/GetUnitByBookingId', [
+                    'Id' => $request->reg_no,
+                    'AppDateTime' => now()->toDateString(),
+                ]);
+
+                $json = $response->json();
+
+                if (($json['Status'] ?? null) == 200 && !empty($json['Data'])) {
+                    $d = $json['Data'];
+                    return response()->json([
+                        'success' => true,
+                        'data' => [
+                            'reg_no' => $d['reg_no'] ?? $request->reg_no,
+                            'security_code' => $d['security_code'] ?? null,
+                            'size' => $d['size'] ?? null,
+                            'marla_display_size' => $d['size'] ?? null,
+                            'member_name' => $d['member_name'] ?? null,
+                            'client_cnic' => $d['from_cnic'] ?? null,
+                            'plot_type_title' => $d['plot_type'] ?? ($d['unit'] ?? null),
+                            'payment_plan_plot_price' => $d['payment_plan_plot_price'] ?? 0,
+                            'payment_plan_id' => $d['payment_plan_id'] ?? null,
+                            'payment_plan_down_payment' => $d['payment_plan_down_payment'] ?? 0,
+                            'legder_down_payment' => $d['payment_plan_down_payment'] ?? 0,
+                            'legder_plot_price' => $d['payment_plan_plot_price'] ?? 0,
+                            'sum_payment' => $d['from_payments'] ?? 0,
+                            'received_downpayment' => $d['from_payments'] ?? 0,
+                            'sub_category' => $d['sub_category_type'] ?? null,
+                            'builder_type' => $d['from_type_id'] ?? null,
+                        ],
+                    ]);
+                }
+
+                return response()->json([
+                    'success' => false,
+                    'message' => $json['Message'] ?? 'Data not found. Please check the App No.',
+                ]);
+            }
+        }
 
         if ($block && $block->name === 'Down Town') {
             if ($request->is_open == '4' && $request->merging_type == '1') {

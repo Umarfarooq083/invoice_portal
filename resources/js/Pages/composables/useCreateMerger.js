@@ -28,6 +28,8 @@ export function useCreateMerger(props) {
         ledger_plot_price: 0,
         sum_payment: 0,
         received_downpayment: 0,
+        sub_category: '',
+        builder_type: '',
 
         // --- Merge To ---
         merge_to_details: [
@@ -68,7 +70,7 @@ export function useCreateMerger(props) {
     });
 
     const showTwoExtraDropdowns = computed(() => {
-        return selectedBlockName.value === 'Blue World NAC-06' || selectedBlockName.value === 'Down Town';
+        return selectedBlockName.value === 'Blue World NAC-06' || selectedBlockName.value === 'Down Town' || selectedBlockName.value === 'Blue World Convenience Mall';
     });
 
     const fileTypeOptions = computed(() => {
@@ -86,6 +88,10 @@ export function useCreateMerger(props) {
             return [
                 { value: '5', label: 'Open' }
             ];
+        } else if (selectedBlockName.value === 'Blue World Convenience Mall') {
+            return [
+                { value: '6', label: 'Open' }
+            ];
         }
         return [];
     });
@@ -101,8 +107,20 @@ export function useCreateMerger(props) {
                 { value: '2', label: 'Sector A' },
                 { value: '3', label: 'DT Open Form Merging' }
             ];
+        } else if (selectedBlockName.value === 'Blue World Convenience Mall') {
+            return [
+                { value: '4', label: 'Commercial' }
+            ];
         }
+
         return [];
+    });
+
+    const usesBalanceMode = computed(() => {
+        return form.sub_option_2 == 1
+            || form.sub_option_2 == 2
+            || form.sub_option_2 == 3
+            || (selectedBlockName.value === 'Blue World Convenience Mall' && form.sub_option_1 == 6 && form.sub_option_2 == 4);
     });
 
     const clearAppAndMergeDetails = () => {
@@ -121,6 +139,8 @@ export function useCreateMerger(props) {
         form.ledger_plot_price = 0;
         form.sum_payment = 0;
         form.received_downpayment = 0;
+        form.sub_category = '';
+        form.builder_type = '';
         form.merge_to_details = [
             {
                 merge_to: '',
@@ -234,7 +254,7 @@ export function useCreateMerger(props) {
                         if (data.plot_price) form.ledger_plot_price = data.plot_price;
                     }
                     else {
-                        if (data.marla_display_size) form.from_size = data.marla_display_size;
+                        if (data.size || data.marla_display_size) form.from_size = data.size ?? data.marla_display_size;
                         if (data.payment_plan_plot_price) form.payment_plan_plot_price = data.payment_plan_plot_price;
                         if (data.payment_plan_down_payment) form.payment_plan_down_payment = data.payment_plan_down_payment;
                         if (data.legder_down_payment) form.ledger_down_payment = data.legder_down_payment;
@@ -247,6 +267,20 @@ export function useCreateMerger(props) {
                     if (data.payment_plan_id) form.payment_plan_live_id = data.payment_plan_id;
                     if (data.sum_payment) form.sum_payment = data.sum_payment;
                     if (data.received_downpayment) form.received_downpayment = data.received_downpayment;
+                    if (data.sub_category) form.sub_category = data.sub_category;
+                    if (data.builder_type) form.builder_type = data.builder_type;
+
+                    if (selectedBlockName.value === 'Blue World Convenience Mall' && form.sub_option_1 == 6 && form.sub_option_2 == 4) {
+                        const sizeVal = parseFloat(data.size ?? data.marla_display_size) || 0;
+                        const bType = String(data.builder_type || '').trim().toLowerCase();
+                        if (bType === 'shop' || bType === 'shops') {
+                            form.balance = sizeVal * 11000.0;
+                        } else if (bType === 'apartment' || bType === 'apartments') {
+                            form.balance = sizeVal * 3000.0;
+                        } else {
+                            form.balance = 0;
+                        }
+                    }
                 } else {
                     alert(response.data?.message || 'Data not found. Please check the Reg No.');
                 }
@@ -271,7 +305,7 @@ export function useCreateMerger(props) {
 
         /**
          * Discription: Uncomment 
-         * This code then you want 
+         * This code when you want 
          * To remove duplication 
          * In mergeTo api call 
          * Author: Umar Farooq
@@ -329,19 +363,19 @@ export function useCreateMerger(props) {
                         }
                     }
                     if (data.plot_type_title) detail.merge_app_type = data.plot_type_title;
-                    
+
                     let plot_price_val = data.payment_plan_plot_price_gen || data.plot_price;
                     if (plot_price_val) detail.to_payment_plan_plot_price = plot_price_val;
-                    
+
                     if (data.payment_plan_id) detail.to_payment_plan_live_id = data.payment_plan_id;
-                    
+
                     let down_payment_val = data.payment_plan_down_payment_gen || data.down_payment;
                     if (down_payment_val) {
                         detail.to_payment_plan_down_payment = down_payment_val;
                         detail.ledger_amount = down_payment_val - (detail.merging_fee || 0);
                     }
 
-                    if (form.sub_option_2 == 1 || form.sub_option_2 == 2 || form.sub_option_2 == 3) {
+                    if (form.sub_option_2 == 1 || form.sub_option_2 == 2 || form.sub_option_2 == 3 || (selectedBlockName.value === 'Blue World Convenience Mall' && form.sub_option_1 == 6 && form.sub_option_2 == 4)) {
                         let dp_gen = String(data.payment_plan_down_payment_gen || data.down_payment || '');
                         let p_size = String(data.plot_size_title || data.marla_display_size || '').replace(/\s/g, '').toLowerCase();
 
@@ -374,12 +408,37 @@ export function useCreateMerger(props) {
                         }
                     }
 
-                    if (oldLedgerAmount) {
-                        form.balance = (Number(form.balance) || 0) + oldLedgerAmount;
-                    }
+                    if (usesBalanceMode.value) {
+                        const availableBalance = (Number(form.balance) || 0) + oldLedgerAmount;
+                        const nextBalance = availableBalance - (Number(detail.ledger_amount) || 0);
 
-                    if (detail.ledger_amount && form.balance !== undefined) {
-                        form.balance = (Number(form.balance) || 0) - Number(detail.ledger_amount);
+                        if (nextBalance < 0) {
+                            alert('Insufficient balance! Balance cannot be less than 0.');
+                            form.balance = availableBalance;
+                            form.merge_to_details[index] = {
+                                merge_to: '',
+                                merge_to_no: '',
+                                to_security_code: '',
+                                to_size: '',
+                                merge_app_type: '',
+                                ledger_amount: '',
+                                merging_fee: '',
+                                to_payment_plan_plot_price: '',
+                                to_payment_plan_live_id: '',
+                                to_payment_plan_down_payment: '',
+                            };
+                            return;
+                        }
+
+                        form.balance = nextBalance;
+                    } else {
+                        if (oldLedgerAmount) {
+                            form.balance = (Number(form.balance) || 0) + oldLedgerAmount;
+                        }
+
+                        if (detail.ledger_amount && form.balance !== undefined) {
+                            form.balance = (Number(form.balance) || 0) - Number(detail.ledger_amount);
+                        }
                     }
                 } else {
                     alert(response.data?.message || 'Data not found. Please check the Reg No.');
@@ -407,10 +466,17 @@ export function useCreateMerger(props) {
     };
 
     const addMergeToDetail = () => {
+        if (usesBalanceMode.value && (Number(form.balance) || 0) <= 0) {
+            alert('Balance is 0. You cannot merge more files.');
+            return;
+        }
+
         const fromSizeNum = parseMarla(form.from_size);
         let maxAllowed = 0;
 
-        if (selectedBlockName.value === 'Down Town' && form.sub_option_2 == 3) {
+        if (selectedBlockName.value === 'Blue World Convenience Mall' && form.sub_option_1 == 6 && form.sub_option_2 == 4) {
+            maxAllowed = 0;
+        } else if (selectedBlockName.value === 'Down Town' && form.sub_option_2 == 3) {
             maxAllowed = 1;
         } else {
             if (fromSizeNum === 5) {
@@ -485,6 +551,7 @@ export function useCreateMerger(props) {
         form,
         isFetching,
         isFetchingMergeTo,
+        selectedBlockName,
         showOneExtraDropdown,
         showTwoExtraDropdowns,
         fileTypeOptions,
