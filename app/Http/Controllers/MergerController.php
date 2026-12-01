@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MergeMultipleFile;
 use App\Models\Merger;
 use Illuminate\Http\Request;
+use App\Services\MergerRuleService;
 use App\Services\MergerService;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
@@ -12,7 +13,8 @@ use Inertia\Inertia;
 class MergerController extends Controller
 {
     public function __construct(
-        private MergerService $mergerService
+        private MergerService $mergerService,
+        private MergerRuleService $mergerRuleService
     ) {}
 
     public function index(Request $request)
@@ -49,6 +51,8 @@ class MergerController extends Controller
         ]);
 
 
+        $computed = $this->mergerRuleService->validateAndCompute($request->all());
+
         try {
             DB::beginTransaction();
             $merger = Merger::create([
@@ -74,36 +78,34 @@ class MergerController extends Controller
                 'box_no' => $request->box_no,
                 'tracking_code' => $request->tracking_code,
                 'dealer_id' => $request->dealer_id,
-                'dealer_phone' => $request->dealer_phone,
+                'dealer_phone' => $request->dealer_phone ?? '',
                 'submitter_cnic' => $request->submitter_cnic,
                 'status' => 'In-Process',
                 'time' => now()->format('H:i:s'),
                 'received_by' => auth()->id() ?? 1,
             ]);
 
-            // 2. Store in merge_multiple_files
-            if ($request->has('merge_to_details') && is_array($request->merge_to_details)) {
-                foreach ($request->merge_to_details as $detail) {
-                    MergeMultipleFile::create([
-                        'invoice_merge_id' => $merger->id,
-                        'merge_to' => $detail['merge_to'] ?? 0,
-                        'reg_no' => $detail['merge_to_no'] ?? null,
-                        'security_code' => $detail['to_security_code'] ?? null,
-                        'size' => $detail['to_size'] ?? null,
-                        'merge_app_type' => $detail['merge_app_type'] ?? null,
-                        'ledger_amount' => $detail['ledger_amount'] ?? null,
-                        'merging_fee' => $detail['merging_fee'] ?? null,
-                        'payment_plan_plot_price' => $detail['to_payment_plan_plot_price'] ?? 0,
-                        'payment_plan_live_id' => $detail['to_payment_plan_live_id'] ?? null,
-                        'payment_plan_down_payment' => $detail['to_payment_plan_down_payment'] ?? 0,
-                        'created_by' => auth()->id() ?? 1,
-                        'box_no' => $request->box_no,
-                        'tracking_code' => $request->tracking_code,
-                        'merge_society_id' => $request->society_id,
-                        'office_id' => 0,
-                        'sr_no' => 0,
-                    ]);
-                }
+            // 2. Store in merge_multiple_files using backend-validated & computed values
+            foreach ($computed['merge_to_details'] as $detail) {
+                MergeMultipleFile::create([
+                    'invoice_merge_id' => $merger->id,
+                    'merge_to' => $detail['merge_to'] ?? 0,
+                    'reg_no' => $detail['merge_to_no'] ?? null,
+                    'security_code' => $detail['to_security_code'] ?? null,
+                    'size' => $detail['to_size'] ?? null,
+                    'merge_app_type' => $detail['merge_app_type'] ?? null,
+                    'ledger_amount' => $detail['ledger_amount'] ?? null,
+                    'merging_fee' => $detail['merging_fee'] ?? null,
+                    'payment_plan_plot_price' => $detail['to_payment_plan_plot_price'] ?? 0,
+                    'payment_plan_live_id' => $detail['to_payment_plan_live_id'] ?? null,
+                    'payment_plan_down_payment' => $detail['to_payment_plan_down_payment'] ?? 0,
+                    'created_by' => auth()->id() ?? 1,
+                    'box_no' => $request->box_no,
+                    'tracking_code' => $request->tracking_code,
+                    'merge_society_id' => $request->society_id,
+                    'office_id' => 0,
+                    'sr_no' => 0,
+                ]);
             }
 
             DB::commit();
@@ -122,6 +124,27 @@ class MergerController extends Controller
             'society_id' => 'required'
         ]);
 
+        $payload = $this->resolveMainAppDataPayload($request);
+
+        if (is_array($payload) && ($payload['success'] ?? true) !== false) {
+            $fromRegNo = $payload['data']['reg_no'] ?? $payload['reg_no'] ?? $request->reg_no;
+            $payload['already_merged_amount'] = $this->mergerRuleService->getAlreadyMergedLedger(
+                (int) $request->society_id,
+                (string) $request->reg_no,
+                (string) $fromRegNo
+            );
+            $payload['already_merged_count'] = $this->mergerRuleService->getAlreadyMergedCount(
+                (int) $request->society_id,
+                (string) $request->reg_no,
+                (string) $fromRegNo
+            );
+        }
+
+        return response()->json($payload);
+    }
+
+    private function resolveMainAppDataPayload(Request $request): array
+    {
         $block = \App\Models\Block::find($request->society_id);
 
         if ($block && $block->name === 'Blue World Convenience Mall') {
@@ -138,7 +161,7 @@ class MergerController extends Controller
 
                 if (($json['Status'] ?? null) == 200 && !empty($json['Data'])) {
                     $d = $json['Data'];
-                    return response()->json([
+                    return [
                         'success' => true,
                         'data' => [
                             'reg_no' => $d['reg_no'] ?? $request->reg_no,
@@ -158,13 +181,13 @@ class MergerController extends Controller
                             'sub_category' => $d['sub_category_type'] ?? null,
                             'builder_type' => $d['from_type_id'] ?? null,
                         ],
-                    ]);
+                    ];
                 }
 
-                return response()->json([
+                return [
                     'success' => false,
                     'message' => $json['Message'] ?? 'Data not found. Please check the App No.',
-                ]);
+                ];
             }
         }
 
@@ -176,7 +199,7 @@ class MergerController extends Controller
                 ])->get(config('services.mapserver.base_url') . '/get-dt-open-awami-green', [
                     'reg_no' => $request->reg_no
                 ]);
-                return $response->json();
+                return $response->json() ?? [];
             }
             if ($request->is_open == '4' && $request->merging_type == '2') {
                 $response = \Illuminate\Support\Facades\Http::withHeaders([
@@ -185,7 +208,7 @@ class MergerController extends Controller
                 ])->get(config('services.mapserver.base_url') . '/get-dt-open-sector-a', [
                     'reg_no' => $request->reg_no
                 ]);
-                return $response->json();
+                return $response->json() ?? [];
             }
             if ($request->is_open == '4' && $request->merging_type == '3') {
                 $response = \Illuminate\Support\Facades\Http::withHeaders([
@@ -194,7 +217,7 @@ class MergerController extends Controller
                 ])->get(config('services.mapserver.base_url') . '/get-down-town-com-six', [
                     'reg_no' => $request->reg_no
                 ]);
-                return $response->json();
+                return $response->json() ?? [];
             }
         }
 
@@ -206,7 +229,7 @@ class MergerController extends Controller
                 ->first();
             // dd($form);
             if ($form) {
-                return response()->json([
+                return [
                     'success' => true,
                     'data' => [
                         'reg_no' => $form->inv_reg_no,
@@ -223,13 +246,13 @@ class MergerController extends Controller
                         'sum_payment' => 0,
                         'received_downpayment' => 0,
                     ]
-                ]);
+                ];
             }
 
-            return response()->json([
+            return [
                 'success' => false,
                 'message' => 'Data not found in Form. Please check the App No.'
-            ]);
+            ];
         }
 
         if ($request->is_open == '2') {
@@ -238,7 +261,7 @@ class MergerController extends Controller
                 ->where('society_id', $request->society_id)
                 ->first();
             if ($invoice) {
-                return response()->json([
+                return [
                     'success' => true,
                     'data' => [
                         'reg_no' => $invoice->reg_no,
@@ -255,13 +278,13 @@ class MergerController extends Controller
                         'sum_payment' => $invoice->sum_payment,
                         'received_downpayment' => $invoice->received_downpayment,
                     ]
-                ]);
+                ];
             }
 
-            return response()->json([
+            return [
                 'success' => false,
                 'message' => 'Data not found in Invoice. Please check the App No.'
-            ]);
+            ];
         }
 
         // By-Name Search (Third Party API)
@@ -275,7 +298,7 @@ class MergerController extends Controller
             'is_open' => $request->is_open
         ]);
 
-        return $response->json();
+        return $response->json() ?? [];
     }
 
     public function fetchMergeToData(Request $request)

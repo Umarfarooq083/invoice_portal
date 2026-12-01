@@ -152,6 +152,7 @@ export function useCreateMerger(props) {
 
     const isFetching = ref(false);
     const isFetchingMergeTo = ref({});
+    const alreadyMergedCount = ref(0);
 
     const selectedBlock = computed(() => {
         if (!form.society_id) return null;
@@ -242,6 +243,7 @@ export function useCreateMerger(props) {
         form.received_downpayment = 0;
         form.sub_category = '';
         form.builder_type = '';
+        alreadyMergedCount.value = 0;
         form.merge_to_details = [emptyMergeToRow()];
     };
 
@@ -314,8 +316,18 @@ export function useCreateMerger(props) {
                     if (data.sub_category) form.sub_category = data.sub_category;
                     if (data.builder_type) form.builder_type = data.builder_type;
 
+                    alreadyMergedCount.value = Number(response.data.already_merged_count ?? data.already_merged_count ?? 0);
+
                     if (rule?.balance_config) {
-                        form.balance = calculateInitialBalance(rule, data);
+                        const initialBalance = calculateInitialBalance(rule, data);
+                        const alreadyMerged = Number(response.data.already_merged_amount ?? data.already_merged_amount ?? 0);
+                        form.balance = Math.max(0, initialBalance - alreadyMerged);
+                    }
+
+                    const fromSizeNum = parseMarla(form.from_size);
+                    const { max: maxAllowed } = getMaxAllowedFiles(rule, fromSizeNum);
+                    if (maxAllowed > 0 && alreadyMergedCount.value >= maxAllowed) {
+                        alert(`Maximum file limit (${maxAllowed}) has already been reached for this App (${alreadyMergedCount.value} file(s) already merged).`);
                     }
                 } else {
                     alert(response.data?.message || 'Data not found. Please check the Reg No.');
@@ -331,6 +343,14 @@ export function useCreateMerger(props) {
     const fetchMergeToData = (index) => {
         const detail = form.merge_to_details[index];
         if (!detail.merge_to) return;
+
+        const fromSizeNum = parseMarla(form.from_size);
+        const { max: maxAllowed } = getMaxAllowedFiles(activeRule.value, fromSizeNum);
+        if (maxAllowed > 0 && (alreadyMergedCount.value + index + 1) > maxAllowed) {
+            alert(`Maximum file limit (${maxAllowed}) has already been reached for this App (${alreadyMergedCount.value} file(s) already merged).`);
+            detail.merge_to = '';
+            return;
+        }
 
         /**
          * Discription: Uncomment 
@@ -477,8 +497,15 @@ export function useCreateMerger(props) {
         const fromSizeNum = parseMarla(form.from_size);
         const { max: maxAllowed, message: customMessage } = getMaxAllowedFiles(activeRule.value, fromSizeNum);
 
-        if (maxAllowed > 0 && form.merge_to_details.length >= maxAllowed) {
-            alert(customMessage || `You can only merge a maximum of ${maxAllowed} files for a ${form.from_size} plot.`);
+        if (maxAllowed > 0 && (alreadyMergedCount.value + form.merge_to_details.length) >= maxAllowed) {
+            if (alreadyMergedCount.value >= maxAllowed) {
+                alert(`Maximum file limit (${maxAllowed}) has already been reached for this App (${alreadyMergedCount.value} file(s) already merged).`);
+            } else if (alreadyMergedCount.value > 0) {
+                const remaining = Math.max(0, maxAllowed - alreadyMergedCount.value);
+                alert(`You can only merge ${remaining} more file(s). (${alreadyMergedCount.value} already merged out of maximum ${maxAllowed}).`);
+            } else {
+                alert(customMessage || `You can only merge a maximum of ${maxAllowed} files for a ${form.from_size} plot.`);
+            }
             return;
         }
 

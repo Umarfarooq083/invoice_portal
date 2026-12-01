@@ -55,6 +55,12 @@ const {
             </div>
 
             <form @submit.prevent="submit" class="space-y-8 animate-slide-up stagger-1">
+                <div v-if="form.errors.balance || form.errors.merge_to_details || form.errors.error"
+                    class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 space-y-1">
+                    <div v-if="form.errors.balance">{{ form.errors.balance }}</div>
+                    <div v-if="form.errors.merge_to_details">{{ form.errors.merge_to_details }}</div>
+                    <div v-if="form.errors.error">{{ form.errors.error }}</div>
+                </div>
 
                 <div class="card overflow-hidden">
                     <div class="px-8 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
