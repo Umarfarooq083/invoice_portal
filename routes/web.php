@@ -37,21 +37,21 @@ Route::middleware('auth')->group(function () {
     Route::post('block-roles/{block_role}/assign-users', [\App\Http\Controllers\BlockRoleController::class, 'syncUsers'])->name('block-roles.sync-users');
     Route::resource('block-roles', \App\Http\Controllers\BlockRoleController::class);
 
-    
+
     Route::get('/invoices/fetch-file-data', [\App\Http\Controllers\InvoiceController::class, 'fetchFileData'])->name('invoices.fetch-file-data');
     Route::resource('invoices', \App\Http\Controllers\InvoiceController::class)->only(['index', 'create', 'store']);
-    
+
     Route::get('/mergers/fetch-main-app-data', [\App\Http\Controllers\MergerController::class, 'fetchMainAppData'])->name('mergers.fetch-main-app-data');
     Route::get('/mergers/fetch-merge-to-data', [\App\Http\Controllers\MergerController::class, 'fetchMergeToData'])->name('mergers.fetch-merge-to-data');
     Route::resource('mergers', \App\Http\Controllers\MergerController::class);
     Route::resource('block-merger-rules', \App\Http\Controllers\BlockMergerRuleController::class)->except(['show']);
 
-  
+
     Route::get('/aprs/fetch-main-app-data', [\App\Http\Controllers\AprController::class, 'fetchMainAppData'])->name('aprs.fetch-main-app-data');
     Route::get('/aprs/fetch-merge-to-data', [\App\Http\Controllers\AprController::class, 'fetchMergeToData'])->name('aprs.fetch-merge-to-data');
     Route::resource('aprs', \App\Http\Controllers\AprController::class);
 
-    
+
     Route::resource('invoice-merger-types', \App\Http\Controllers\InvoiceMergerTypeController::class);
 
     Route::resource('offices', \App\Http\Controllers\OfficeController::class);
