@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Block;
 use App\Models\MergeMultipleFile;
 use App\Models\Merger;
 use Illuminate\Http\Request;
@@ -19,11 +20,26 @@ class MergerController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $request->only(['sort', 'direction']);
+        $conditions = [];
+        if ($request->filled('filters')) {
+            $decoded = json_decode($request->input('filters'), true);
+            if (is_array($decoded)) {
+                $conditions = $decoded;
+            }
+        }
+        $filters = [
+            'conditions' => $conditions,
+            'sort' => $request->input('sort'),
+            'direction' => $request->input('direction'),
+        ];
         $mergers = $this->mergerService->getAllMergers($filters);
+        $blocks = Block::orderBy('name')->get(['id', 'name']);
+        $statuses = Merger::query()->whereNotNull('status')->distinct()->orderBy('status')->pluck('status');
 
         return Inertia::render('Mergers/Index', [
             'mergers' => $mergers,
+            'blocks' => $blocks,
+            'statuses' => $statuses,
             'filters' => $filters
         ]);
     }

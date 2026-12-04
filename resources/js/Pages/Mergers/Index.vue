@@ -1,6 +1,6 @@
 <script setup>
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import Pagination from '@/Components/Pagination.vue';
@@ -10,18 +10,100 @@ import Modal from '@/Components/Modal.vue';
 
 const props = defineProps({
     mergers: Object,
+    blocks: Array,
+    statuses: Array,
     filters: Object,
 });
 
-const sort = (field) => {
-    let direction = 'asc';
-    if (props.filters?.sort === field && props.filters?.direction === 'asc') {
-        direction = 'desc';
-    }
-    router.get(route('mergers.index'), { ...props.filters, sort: field, direction }, {
+const FIELDS = [
+    { key: 'reg_no', label: 'App No', type: 'text' },
+    { key: 'client_name', label: 'Client Name', type: 'text' },
+    { key: 'client_cnic', label: 'CNIC', type: 'text' },
+    { key: 'tracking_code', label: 'Tracking Code', type: 'text' },
+    { key: 'box_no', label: 'Box No', type: 'text' },
+    { key: 'society_id', label: 'Block', type: 'block' },
+    { key: 'status', label: 'Status', type: 'status' },
+];
+
+const OPERATORS = [
+    { key: 'contains', label: 'contains' },
+    { key: 'equals', label: 'equals' },
+    { key: 'starts_with', label: 'starts with' },
+    { key: 'ends_with', label: 'ends with' },
+];
+
+const filterForm = useForm({
+    conditions: (props.filters?.conditions ?? []).map((c) => ({
+        field: c.field ?? 'reg_no',
+        operator: c.operator ?? 'contains',
+        value: c.value ?? '',
+    })),
+    sort: props.filters?.sort ?? 'id',
+    direction: props.filters?.direction ?? 'desc',
+});
+
+function applyFilters() {
+    router.get(route('mergers.index'), {
+        filters: JSON.stringify(filterForm.conditions),
+        sort: filterForm.sort,
+        direction: filterForm.direction,
+    }, {
         preserveState: true,
         preserveScroll: true,
+        replace: true,
     });
+}
+
+function debounce(fn, delay) {
+    let timeoutId;
+    return (...args) => {
+        clearTimeout(timeoutId);
+        timeoutId = setTimeout(() => fn(...args), delay);
+    };
+}
+
+const autoApply = debounce(() => applyFilters(), 800);
+
+watch(
+    filterForm.conditions,
+    () => autoApply(),
+    { deep: true }
+);
+
+function addCondition() {
+    filterForm.conditions.push({ field: 'reg_no', operator: 'contains', value: '' });
+}
+
+function removeCondition(index) {
+    filterForm.conditions.splice(index, 1);
+    autoApply();
+}
+
+function fieldType(field) {
+    return FIELDS.find((f) => f.key === field)?.type ?? 'text';
+}
+
+function onFieldChange(condition) {
+    if (fieldType(condition.field) !== 'text') {
+        condition.operator = 'equals';
+    }
+}
+
+function resetFilters() {
+    filterForm.conditions = [];
+    filterForm.sort = 'id';
+    filterForm.direction = 'desc';
+    applyFilters();
+}
+
+const sort = (field) => {
+    if (filterForm.sort === field && filterForm.direction === 'asc') {
+        filterForm.direction = 'desc';
+    } else {
+        filterForm.sort = field;
+        filterForm.direction = 'asc';
+    }
+    applyFilters();
 };
 
 const deleteModal = ref({ show: false, merger: null });
@@ -60,6 +142,65 @@ function destroyMerger() {
             </Link>
         </div>
 
+        <div class="card mb-4">
+            <div class="flex items-center justify-between px-4 pt-4">
+                <h2 class="text-sm font-semibold text-slate-700">Filters</h2>
+                <div class="flex items-center gap-2">
+                    <SecondaryButton @click="resetFilters" class="text-xs py-1.5 px-3">
+                        Reset
+                    </SecondaryButton>
+                    <PrimaryButton @click="addCondition" class="text-xs py-1.5 px-3">
+                        + Add Condition
+                    </PrimaryButton>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-2">
+                <div v-if="filterForm.conditions.length === 0" class="text-xs text-slate-400">
+                    No filters applied. Click "+ Add Condition" to filter by App No, CNIC, Tracking Code, Block, Status, etc.
+                </div>
+
+                <div v-for="(condition, index) in filterForm.conditions" :key="index"
+                    class="flex flex-wrap items-center gap-2">
+                    <!-- Field -->
+                    <select class="input text-sm min-w-[140px]" v-model="condition.field"
+                        @change="onFieldChange(condition)">
+                        <option v-for="f in FIELDS" :key="f.key" :value="f.key">{{ f.label }}</option>
+                    </select>
+
+                    <!-- Operator -->
+                    <select v-if="fieldType(condition.field) === 'text'" class="input text-sm min-w-[120px]"
+                        v-model="condition.operator">
+                        <option v-for="op in OPERATORS" :key="op.key" :value="op.key">{{ op.label }}</option>
+                    </select>
+
+                    <!-- Value -->
+                    <select v-if="fieldType(condition.field) === 'block'" class="input text-sm min-w-[160px]"
+                        v-model="condition.value">
+                        <option value="">Select Block</option>
+                        <option v-for="block in blocks" :key="block.id" :value="String(block.id)">{{ block.name }}
+                        </option>
+                    </select>
+                    <select v-else-if="fieldType(condition.field) === 'status'" class="input text-sm min-w-[160px]"
+                        v-model="condition.value">
+                        <option value="">Select Status</option>
+                        <option v-for="status in statuses" :key="status" :value="status">{{ status }}</option>
+                    </select>
+                    <input v-else class="input text-sm min-w-[200px] flex-1" type="text" v-model="condition.value"
+                        placeholder="Value..." />
+
+                    <!-- Remove -->
+                    <button type="button" @click="removeCondition(index)"
+                        class="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
+                        title="Remove">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <div class="card overflow-hidden">
             <div class="table-container">
                 <table class="table">
@@ -68,7 +209,7 @@ function destroyMerger() {
                             <th @click="sort('id')" class="cursor-pointer hover:bg-slate-50">
                                 <div class="flex items-center gap-1">
                                     ID
-                                    <span v-if="filters?.sort === 'id'" class="text-xs">{{ filters.direction === 'asc' ?
+                                    <span v-if="filterForm.sort === 'id'" class="text-xs">{{ filterForm.direction === 'asc' ?
                                         '↑' : '↓' }}</span>
                                     <span v-else class="text-xs text-slate-300">↕</span>
                                 </div>
