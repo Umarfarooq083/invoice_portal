@@ -21,4 +21,9 @@ class Block extends Model
     {
         return $this->belongsToMany(BlockRole::class, 'block_role_assignments');
     }
+
+    public function mergerRules()
+    {
+        return $this->hasMany(BlockMergerRule::class);
+    }
 }

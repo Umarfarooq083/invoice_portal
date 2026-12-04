@@ -9,9 +9,7 @@ use Inertia\Inertia;
 
 class InvoiceController extends Controller
 {
-    public function __construct(
-        private InvoiceService $invoiceService
-    ) {}
+    public function __construct(private InvoiceService $invoiceService) {}
 
     public function index(Request $request)
     {
@@ -23,7 +21,7 @@ class InvoiceController extends Controller
             'filters' => $filters
         ]);
     }
-  
+
     public function create()
     {
         $data = $this->invoiceService->getCreateData();
@@ -51,7 +49,7 @@ class InvoiceController extends Controller
             'submitter_cnic' => 'nullable|string|max:255',
             'dealer_id' => 'nullable|numeric',
             'society_id' => 'nullable|numeric|exists:blocks,id',
-            'file_id' => 'nullable|numeric', 
+            'file_id' => 'nullable|numeric',
         ]);
 
         $this->invoiceService->createInvoice($validated);

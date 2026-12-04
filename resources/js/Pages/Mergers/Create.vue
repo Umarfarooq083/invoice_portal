@@ -16,6 +16,9 @@ const {
     form,
     isFetching,
     isFetchingMergeTo,
+    selectedBlockName,
+    usesBalanceMode,
+    showBuilderFields,
     showOneExtraDropdown,
     showTwoExtraDropdowns,
     fileTypeOptions,
@@ -52,6 +55,12 @@ const {
             </div>
 
             <form @submit.prevent="submit" class="space-y-8 animate-slide-up stagger-1">
+                <div v-if="form.errors.balance || form.errors.merge_to_details || form.errors.error"
+                    class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 space-y-1">
+                    <div v-if="form.errors.balance">{{ form.errors.balance }}</div>
+                    <div v-if="form.errors.merge_to_details">{{ form.errors.merge_to_details }}</div>
+                    <div v-if="form.errors.error">{{ form.errors.error }}</div>
+                </div>
 
                 <div class="card overflow-hidden">
                     <div class="px-8 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
@@ -64,6 +73,9 @@ const {
                                 </svg>
                             </div>
                             <h2 class="text-base font-semibold text-slate-800">Block & Type Selection</h2>
+                            <span v-if="usesBalanceMode">
+                                Balance: {{ form.balance }}
+                            </span>
                         </div>
                     </div>
 
@@ -154,6 +166,11 @@ const {
                                 <InputError class="mt-1.5" :message="form.errors.registration_no" />
                             </div>
 
+                            <!-- <div v-if="form.sub_option_2 == '1'" class="col-span-full lg:col-span-1 animate-fade-in">
+                                <InputLabel for="balance" value="Balance" class="label" />
+                                <TextInput id="balance" type="text" class="mt-1 font-bold text-green-700 bg-green-50 border-green-200" v-model="form.balance" readonly disabled />
+                            </div> -->
+
                             <!-- From App No with Verify -->
                             <div class="col-span-full lg:col-span-1">
                                 <InputLabel for="from_app_no" value="From App No *" class="label" />
@@ -238,6 +255,20 @@ const {
                                 <TextInput id="received_downpayment" type="number" step="0.01" class="mt-1"
                                     v-model="form.received_downpayment" disabled />
                             </div>
+
+                            <template v-if="showBuilderFields">
+                                <div>
+                                    <InputLabel for="sub_category" value="Sub Category" class="label" />
+                                    <TextInput id="sub_category" type="text" class="mt-1 bg-slate-50"
+                                        v-model="form.sub_category" readonly disabled />
+                                </div>
+
+                                <div>
+                                    <InputLabel for="builder_type" value="Builder Type" class="label" />
+                                    <TextInput id="builder_type" type="text" class="mt-1 bg-slate-50"
+                                        v-model="form.builder_type" readonly disabled />
+                                </div>
+                            </template>
                         </div>
                     </div>
 
@@ -425,14 +456,14 @@ const {
                             </div>
 
                             <div>
-                                <InputLabel for="dealer_name" value="Dealer Name *" class="label" />
-                                <select id="dealer_name" class="input mt-1" v-model="form.dealer_name" required>
+                                <InputLabel for="dealer_id" value="Dealer Name *" class="label" />
+                                <select id="dealer_id" class="input mt-1" v-model="form.dealer_id" required>
                                     <option value="" disabled>Select Dealer</option>
-                                    <option v-for="dealer in dealers" :key="dealer.id" :value="dealer.name">
+                                    <option v-for="dealer in dealers" :key="dealer.id" :value="dealer.id">
                                         {{ dealer.name }}
                                     </option>
                                 </select>
-                                <InputError class="mt-1.5" :message="form.errors.dealer_name" />
+                                <InputError class="mt-1.5" :message="form.errors.dealer_id" />
                             </div>
 
                             <div>

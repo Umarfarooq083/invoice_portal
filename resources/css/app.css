@@ -1,8 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
     --color-primary: #3b71ca;
@@ -147,6 +146,8 @@
         color: #1e293b;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02), 0 1px 2px rgba(0, 0, 0, 0.04);
         font-weight: 500;
+        /* padding-top: 10px; */
+        /* padding-bottom:10px */
     }
 
     .input:hover:not(:disabled) {

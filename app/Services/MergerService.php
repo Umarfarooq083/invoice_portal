@@ -15,7 +15,32 @@ class MergerService
     {
         $sortField = $filters['sort'] ?? 'id';
         $sortDirection = $filters['direction'] ?? 'desc';
-        $query = Merger::query();
+        $query = Merger::with('block', 'dealer');
+
+        $allowedFields = ['reg_no', 'client_name', 'client_cnic', 'tracking_code', 'box_no', 'society_id', 'status'];
+        foreach (($filters['conditions'] ?? []) as $cond) {
+            $field = $cond['field'] ?? null;
+            $operator = $cond['operator'] ?? 'equals';
+            $value = $cond['value'] ?? '';
+            if (!in_array($field, $allowedFields, true) || $value === '' || $value === null) {
+                continue;
+            }
+            switch ($operator) {
+                case 'contains':
+                    $query->where($field, 'like', "%{$value}%");
+                    break;
+                case 'starts_with':
+                    $query->where($field, 'like', "{$value}%");
+                    break;
+                case 'ends_with':
+                    $query->where($field, 'like', "%{$value}");
+                    break;
+                case 'equals':
+                default:
+                    $query->where($field, $value);
+                    break;
+            }
+        }
         // Filter out mergers that belong to blocks the user doesn't have access to
         // $query->whereHas('block', function ($q) {
         //     $q->whereDoesntHave('blockRoles')
@@ -32,7 +57,9 @@ class MergerService
     public function getCreateData(): array
     {
         $boxNo = now()->format('dmy');
-        $blocks = Block::whereHas('modules', function ($query) {
+        $blocks = Block::with(['mergerRules' => function ($query) {
+            $query->where('is_active', true)->orderBy('id');
+        }])->whereHas('modules', function ($query) {
             $query->where('module_name', 'merger');
         })->where(function ($query) {
             $query->whereDoesntHave('blockRoles')
