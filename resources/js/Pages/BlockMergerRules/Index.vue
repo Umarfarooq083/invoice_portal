@@ -77,7 +77,7 @@ function formatBalance(cfg) {
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div>
                 <h1 class="text-lg font-semibold text-slate-800">Block Merger Rules</h1>
-                <p class="text-xs text-slate-500">Manage dynamic file limits, merging fees, balance calculations, and size rules per block.</p>
+                <!-- <p class="text-xs text-slate-500">Manage dynamic file limits, merging fees, balance calculations, and size rules per block.</p> -->
             </div>
             <div class="flex items-center gap-3">
                 <select v-model="selectedBlockId" @change="filterByBlock" class="input text-sm py-1.5">
