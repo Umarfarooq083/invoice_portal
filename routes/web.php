@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/aprs/fetch-main-app-data', [\App\Http\Controllers\AprController::class, 'fetchMainAppData'])->name('aprs.fetch-main-app-data');
     Route::get('/aprs/fetch-merge-to-data', [\App\Http\Controllers\AprController::class, 'fetchMergeToData'])->name('aprs.fetch-merge-to-data');
     Route::resource('aprs', \App\Http\Controllers\AprController::class);
+    Route::resource('apr-rules', \App\Http\Controllers\AprRuleController::class)->except(['show']);
 
 
     Route::resource('invoice-merger-types', \App\Http\Controllers\InvoiceMergerTypeController::class);
