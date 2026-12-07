@@ -30,6 +30,7 @@ const navSections = [
             { name: 'Merger Rules', href: route('block-merger-rules.index'), icon: 'document', routeName: 'block-merger-rules.*' },
             { name: 'Mergers', href: route('mergers.index'), icon: 'document', routeName: 'mergers.index' },
             { name: 'APR', href: route('aprs.index'), icon: 'document', routeName: 'aprs.index' },
+            { name: 'APR Rules', href: route('apr-rules.index'), icon: 'document', routeName: 'apr-rules.*' },
         ],
     },
 ];

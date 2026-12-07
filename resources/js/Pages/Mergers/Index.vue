@@ -163,30 +163,30 @@ function destroyMerger() {
                 <div v-for="(condition, index) in filterForm.conditions" :key="index"
                     class="flex flex-wrap items-center gap-2">
                     <!-- Field -->
-                    <select class="input text-sm min-w-[140px]" v-model="condition.field"
+                    <select class="input-custom text-sm min-w-[140px]" v-model="condition.field"
                         @change="onFieldChange(condition)">
                         <option v-for="f in FIELDS" :key="f.key" :value="f.key">{{ f.label }}</option>
                     </select>
 
                     <!-- Operator -->
-                    <select v-if="fieldType(condition.field) === 'text'" class="input text-sm min-w-[120px]"
+                    <select v-if="fieldType(condition.field) === 'text'" class="input-custom text-sm min-w-[120px]"
                         v-model="condition.operator">
                         <option v-for="op in OPERATORS" :key="op.key" :value="op.key">{{ op.label }}</option>
                     </select>
 
                     <!-- Value -->
-                    <select v-if="fieldType(condition.field) === 'block'" class="input text-sm min-w-[160px]"
+                    <select v-if="fieldType(condition.field) === 'block'" class="input-custom text-sm min-w-[160px]"
                         v-model="condition.value">
                         <option value="">Select Block</option>
                         <option v-for="block in blocks" :key="block.id" :value="String(block.id)">{{ block.name }}
                         </option>
                     </select>
-                    <select v-else-if="fieldType(condition.field) === 'status'" class="input text-sm min-w-[160px]"
+                    <select v-else-if="fieldType(condition.field) === 'status'" class="input-custom text-sm min-w-[160px]"
                         v-model="condition.value">
                         <option value="">Select Status</option>
                         <option v-for="status in statuses" :key="status" :value="status">{{ status }}</option>
                     </select>
-                    <input v-else class="input text-sm min-w-[200px] flex-1" type="text" v-model="condition.value"
+                    <input v-else class="input-custom text-sm min-w-[200px] flex-1" type="text" v-model="condition.value"
                         placeholder="Value..." />
 
                     <!-- Remove -->
