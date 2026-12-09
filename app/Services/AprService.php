@@ -28,14 +28,13 @@ class AprService
     {
         $boxNo = now()->format('dmy');
         $blocks = Block::whereHas('modules', function ($query) {
-            $query->whereIn('module_name', ['merger', 'apr']);
+            $query->whereIn('module_name', ['apr']);
         })->where(function ($query) {
-            $query->whereDoesntHave('blockRoles')
-                ->orWhereHas('blockRoles', function ($roleQuery) {
-                    $roleQuery->whereIn('block_roles.id', auth()->check() ? auth()->user()->blockRoles->pluck('id') : []);
-                });
+            $query->orWhereHas('blockRoles', function ($roleQuery) {
+                $roleQuery->whereIn('block_roles.id', auth()->check() ? auth()->user()->blockRoles->pluck('id') : []);
+            });
         })->orderBy('name')->get(['id', 'name']);
-
+        // dd($blocks->toArray());
         return [
             'blocks' => $blocks,
             'box_no' => $boxNo,

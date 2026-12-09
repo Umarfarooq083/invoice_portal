@@ -26,6 +26,7 @@ class BlockController extends Controller
             ['value' => 'invoice', 'label' => 'Invoice'],
             ['value' => 'merger', 'label' => 'Merger'],
             ['value' => 'dealer', 'label' => 'Dealer'],
+            ['value' => 'apr', 'label' => 'APR'],
         ];
     }
 
@@ -92,7 +93,7 @@ class BlockController extends Controller
             $block->blockRoles()->detach();
         }
 
-        $block->modules()->delete(); 
+        $block->modules()->delete();
         if (isset($validated['modules'])) {
             foreach ($validated['modules'] as $module) {
                 $block->modules()->create(['module_name' => $module]);
