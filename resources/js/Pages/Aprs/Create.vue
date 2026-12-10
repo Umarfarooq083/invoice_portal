@@ -325,45 +325,10 @@ const {
                                     </div>
 
                                     <div>
-                                        <InputLabel :for="'to_size_' + index" value="Size" class="label" />
-                                        <TextInput :id="'to_size_' + index" type="text" class="mt-1 bg-slate-50"
-                                            v-model="detail.to_size" readonly disabled />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel :for="'merge_app_type_' + index" value="Merge App Type"
-                                            class="label" />
-                                        <TextInput :id="'merge_app_type_' + index" type="text" class="mt-1 bg-slate-50"
-                                            v-model="detail.merge_app_type" readonly disabled />
-                                    </div>
-
-                                    <div>
                                         <InputLabel :for="'ledger_amount_' + index" value="Ledger Amount"
                                             class="label" />
                                         <TextInput :id="'ledger_amount_' + index" type="number" step="0.01" class="mt-1"
                                             readonly disabled v-model="detail.ledger_amount" />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel :for="'merging_fee_' + index" value="Merging Fee" class="label" />
-                                        <TextInput :id="'merging_fee_' + index" type="number" step="0.01" class="mt-1"
-                                            v-model="detail.merging_fee" readonly disabled />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel :for="'to_payment_plan_plot_price_' + index"
-                                            value="Payment Plan Plot Price" class="label" />
-                                        <TextInput :id="'to_payment_plan_plot_price_' + index" type="number" step="0.01"
-                                            class="mt-1 bg-slate-50" v-model="detail.to_payment_plan_plot_price"
-                                            readonly disabled />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel :for="'to_payment_plan_live_id_' + index"
-                                            value="Payment Plan Live ID" class="label" />
-                                        <TextInput :id="'to_payment_plan_live_id_' + index" type="text"
-                                            class="mt-1 bg-slate-50" v-model="detail.to_payment_plan_live_id" readonly
-                                            disabled />
                                     </div>
 
                                     <div>
