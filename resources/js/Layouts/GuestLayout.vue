@@ -8,7 +8,7 @@ import { Link } from '@inertiajs/vue3';
 
         <!-- Left Panel - Branding -->
         <div class="hidden xl:flex xl:w-[420px] flex-col justify-between p-10 relative overflow-hidden flex-shrink-0"
-            style="background: linear-gradient(155deg, #6d5dfc 0%, #4f3fe0 60%, #3730a3 100%);">
+            style="background: linear-gradient(155deg, #2c5eb0 0%, #224f96 55%, #1a3f7d 100%);">
 
             <!-- Subtle pattern overlay -->
             <div class="absolute inset-0 opacity-10"
@@ -16,9 +16,7 @@ import { Link } from '@inertiajs/vue3';
 
             <!-- Logo -->
             <Link href="/" class="relative z-10 flex items-center gap-3">
-                <div class="h-10 w-10 rounded-xl bg-white/20 flex items-center justify-center">
-                    <ApplicationLogo class="h-6 w-6 fill-white" />
-                </div>
+                <ApplicationLogo class="h-10 w-10 shrink-0" />
                 <span class="text-lg font-bold text-white">Invoice Portal</span>
             </Link>
 
@@ -56,10 +54,7 @@ import { Link } from '@inertiajs/vue3';
 
                 <!-- Mobile logo -->
                 <div class="xl:hidden flex items-center justify-center gap-3 mb-8">
-                    <div class="h-10 w-10 rounded-xl flex items-center justify-center"
-                        style="background: linear-gradient(135deg, #6d5dfc, #48cfad);">
-                        <ApplicationLogo class="h-6 w-6 fill-white" />
-                    </div>
+                    <ApplicationLogo class="h-10 w-10 shrink-0" />
                     <span class="text-xl font-bold text-slate-800">Invoice Portal</span>
                 </div>
 

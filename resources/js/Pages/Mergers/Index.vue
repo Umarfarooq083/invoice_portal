@@ -142,57 +142,83 @@ function destroyMerger() {
             </Link>
         </div>
 
-        <div class="card mb-4">
-            <div class="flex items-center justify-between px-4 pt-4">
-                <h2 class="text-sm font-semibold text-slate-700">Filters</h2>
+        <div class="card mb-4 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-2.5">
+                <div class="flex items-center gap-2.5">
+                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#3b71ca]">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h18l-7 8v5.5l-4 2v-7.5L3 5z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-sm font-semibold text-slate-800">Filters</h2>
+                    <span v-if="filterForm.conditions.length"
+                        class="inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#3b71ca]">
+                        {{ filterForm.conditions.length }} active
+                    </span>
+                    <span class="hidden text-xs text-slate-400 lg:inline">Auto-applies as you type</span>
+                </div>
                 <div class="flex items-center gap-2">
-                    <SecondaryButton @click="resetFilters" class="text-xs py-1.5 px-3">
+                    <SecondaryButton @click="resetFilters" class="px-3 py-1.5 text-xs">
+                        <svg class="mr-1.5 h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.99v4.99" />
+                        </svg>
                         Reset
                     </SecondaryButton>
-                    <PrimaryButton @click="addCondition" class="text-xs py-1.5 px-3">
-                        + Add Condition
+                    <PrimaryButton @click="addCondition" class="px-3 py-1.5 text-xs">
+                        <svg class="mr-1.5 h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        Add Condition
                     </PrimaryButton>
                 </div>
             </div>
 
-            <div class="p-4 space-y-2">
-                <div v-if="filterForm.conditions.length === 0" class="text-xs text-slate-400">
-                    No filters applied. Click "+ Add Condition" to filter by App No, CNIC, Tracking Code, Block, Status, etc.
+            <div class="space-y-2 bg-slate-50/60 px-3 py-2.5">
+                <div v-if="filterForm.conditions.length === 0"
+                    class="flex items-center gap-2.5 rounded-lg border border-dashed border-slate-300/80 bg-white px-3.5 py-2.5 text-xs text-slate-400">
+                    <svg class="h-4 w-4 shrink-0 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h18l-7 8v5.5l-4 2v-7.5L3 5z" />
+                    </svg>
+                    <span><span class="font-medium text-slate-500">No filters applied</span> — add a condition to filter by App No, CNIC, Tracking Code, Block or Status.</span>
                 </div>
 
                 <div v-for="(condition, index) in filterForm.conditions" :key="index"
-                    class="flex flex-wrap items-center gap-2">
-                    <!-- Field -->
-                    <select class="input-custom text-sm min-w-[140px]" v-model="condition.field"
-                        @change="onFieldChange(condition)">
+                    class="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5 shadow-sm transition focus-within:border-[#3b71ca]/50 hover:border-slate-300">
+
+                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-slate-100 font-mono text-[10px] font-bold text-slate-500">
+                        {{ index + 1 }}
+                    </span>
+
+                    <select class="min-w-[140px] flex-1 cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 pr-10 text-[13px] font-medium leading-5 text-slate-700 outline-none transition hover:border-slate-300 focus:border-[#3b71ca] focus:bg-white focus:ring-2 focus:ring-blue-500/15 sm:w-[165px] sm:flex-none"
+                        v-model="condition.field" @change="onFieldChange(condition)">
                         <option v-for="f in FIELDS" :key="f.key" :value="f.key">{{ f.label }}</option>
                     </select>
 
-                    <!-- Operator -->
-                    <select v-if="fieldType(condition.field) === 'text'" class="input-custom text-sm min-w-[120px]"
+                    <select v-if="fieldType(condition.field) === 'text'"
+                        class="min-w-[120px] flex-1 cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 pr-10 text-[13px] font-medium leading-5 text-slate-700 outline-none transition hover:border-slate-300 focus:border-[#3b71ca] focus:bg-white focus:ring-2 focus:ring-blue-500/15 sm:w-[140px] sm:flex-none"
                         v-model="condition.operator">
                         <option v-for="op in OPERATORS" :key="op.key" :value="op.key">{{ op.label }}</option>
                     </select>
 
-                    <!-- Value -->
-                    <select v-if="fieldType(condition.field) === 'block'" class="input-custom text-sm min-w-[160px]"
+                    <select v-if="fieldType(condition.field) === 'block'"
+                        class="min-w-[160px] flex-1 cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 pr-10 text-[13px] font-medium leading-5 text-slate-700 outline-none transition hover:border-slate-300 focus:border-[#3b71ca] focus:bg-white focus:ring-2 focus:ring-blue-500/15"
                         v-model="condition.value">
                         <option value="">Select Block</option>
-                        <option v-for="block in blocks" :key="block.id" :value="String(block.id)">{{ block.name }}
-                        </option>
+                        <option v-for="block in blocks" :key="block.id" :value="String(block.id)">{{ block.name }}</option>
                     </select>
-                    <select v-else-if="fieldType(condition.field) === 'status'" class="input-custom text-sm min-w-[160px]"
+                    <select v-else-if="fieldType(condition.field) === 'status'"
+                        class="min-w-[160px] flex-1 cursor-pointer rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 pr-10 text-[13px] font-medium leading-5 text-slate-700 outline-none transition hover:border-slate-300 focus:border-[#3b71ca] focus:bg-white focus:ring-2 focus:ring-blue-500/15"
                         v-model="condition.value">
                         <option value="">Select Status</option>
                         <option v-for="status in statuses" :key="status" :value="status">{{ status }}</option>
                     </select>
-                    <input v-else class="input-custom text-sm min-w-[200px] flex-1" type="text" v-model="condition.value"
-                        placeholder="Value..." />
+                    <input v-else
+                        class="min-w-[160px] flex-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-2 text-[13px] font-medium leading-5 text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-slate-300 focus:border-[#3b71ca] focus:bg-white focus:ring-2 focus:ring-blue-500/15"
+                        type="text" v-model="condition.value" placeholder="Enter value..." />
 
-                    <!-- Remove -->
                     <button type="button" @click="removeCondition(index)"
-                        class="inline-flex items-center justify-center h-8 w-8 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors"
-                        title="Remove">
+                        class="inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md text-slate-300 transition hover:bg-red-50 hover:text-red-500"
+                        title="Remove filter">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                         </svg>

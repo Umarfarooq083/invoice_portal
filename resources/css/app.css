@@ -160,7 +160,6 @@
     .input:hover:not(:disabled) {
         border-color: #94a3b8;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04), 0 2px 4px rgba(0, 0, 0, 0.02);
-        transform: translateY(-1px);
     }
 
     .input::placeholder {
@@ -170,9 +169,8 @@
 
     .input:focus {
         background: #ffffff;
-        border-color: var(--color-primary, #4f46e5);
-        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15), 0 2px 4px rgba(0, 0, 0, 0.05);
-        transform: translateY(-1px);
+        border-color: var(--color-primary, #3b71ca);
+        box-shadow: 0 0 0 4px rgba(59, 113, 202, 0.15), 0 2px 4px rgba(0, 0, 0, 0.05);
     }
 
     .input:disabled {

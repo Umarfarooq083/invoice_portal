@@ -134,7 +134,7 @@ const {
                         <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
                             <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="h-2.5 w-2.5 rounded-full" style="background: var(--color-primary);"></span>
+                                    <span class="h-5 w-1 rounded-full" style="background: var(--color-primary);"></span>
                                     <h2 class="text-sm font-semibold text-slate-800">Source Application (From)</h2>
                                 </div>
                                 <span v-if="form.app_type"
@@ -253,7 +253,7 @@ const {
                         <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
                             <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="h-2.5 w-2.5 rounded-full" style="background: var(--color-primary);"></span>
+                                    <span class="h-5 w-1 rounded-full" style="background: var(--color-primary);"></span>
                                     <h2 class="text-sm font-semibold text-slate-800">Client &amp; Submission</h2>
                                 </div>
                                 <div class="flex items-center gap-2 text-xs">
@@ -299,7 +299,7 @@ const {
                         <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
                             <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <span class="h-2.5 w-2.5 rounded-full" style="background: var(--color-primary);"></span>
+                                    <span class="h-5 w-1 rounded-full" style="background: var(--color-primary);"></span>
                                     <h2 class="text-sm font-semibold text-slate-800">Merge To Destinations</h2>
                                     <span
                                         class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-700 font-semibold">
