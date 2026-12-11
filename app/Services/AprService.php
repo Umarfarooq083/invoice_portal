@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Apr;
+use App\Models\AprRule;
 use App\Models\Block;
 use App\Models\Dealer;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -38,7 +39,8 @@ class AprService
         return [
             'blocks' => $blocks,
             'box_no' => $boxNo,
-            'dealers' => Dealer::all(['id', 'name'])->toArray()
+            'dealers' => Dealer::all(['id', 'name'])->toArray(),
+            'aprRules' => AprRule::pluck('percentage', 'block_id'),
         ];
     }
 }
