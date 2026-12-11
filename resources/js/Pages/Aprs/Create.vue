@@ -33,394 +33,313 @@ const {
     <AuthenticatedLayout>
 
         <Head title="Create APR" />
-        <div class="max-w-9xl mx-auto py-2 px-4 sm:px-6 lg:px-8">
-            <!-- Header Section -->
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 animate-fade-in">
-                <div>
-                    <div class="flex items-center gap-3">
-                        <Link :href="route('aprs.index')"
-                            class="btn-icon rounded-full bg-white border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 shadow-sm transition">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                            </svg>
-                        </Link>
-                        <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Create APR</h1>
+        <div class="apr-form w-full">
+            <!-- Top Header Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5 animate-fade-in">
+                <div class="flex items-center gap-3">
+                    <Link :href="route('aprs.index')"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 shadow-sm transition">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </Link>
+                    <div>
+                        <h1 class="text-xl font-bold text-slate-900 tracking-tight leading-tight">Create APR</h1>
+                        <p class="text-xs text-slate-500">Select block, load source application &amp; configure APR targets</p>
                     </div>
+                </div>
+
+                <div class="flex items-center gap-2.5">
+                    <div v-if="form.balance_amount"
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        <span>Balance: <strong class="font-mono">{{ form.balance_amount }}</strong></span>
+                    </div>
+
+                    <Link :href="route('aprs.index')" class="btn-secondary">
+                        Cancel
+                    </Link>
+                    <button v-if="form.society_id" type="button" @click="submit" :disabled="form.processing"
+                        class="btn-primary min-w-[130px]">
+                        <svg v-if="form.processing" class="animate-spin h-4 w-4 text-white" fill="none"
+                            viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                        <span>{{ form.processing ? 'Saving...' : 'Save APR' }}</span>
+                    </button>
                 </div>
             </div>
 
-            <form @submit.prevent="submit" class="space-y-8 animate-slide-up stagger-1">
+            <form @submit.prevent="submit" class="space-y-4 animate-slide-up stagger-1">
 
-                <div class="card overflow-hidden">
-                    <div class="px-8 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="h-8 w-8 rounded-lg flex items-center justify-center text-white"
-                                style="background: var(--color-primary);">
-                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                </svg>
-                            </div>
-                            <h2 class="text-base font-semibold text-slate-800">Block & Type Selection </h2>
-                        </div>
-                        <h2 v-if="form.balance_amount" class="text-base font-semibold text-slate-800">Balance: {{
-                            form.balance_amount }} </h2>
+                <!-- Block & Type Selection -->
+                <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center gap-2">
+                        <span class="h-5 w-1 rounded-full" style="background: var(--color-primary);"></span>
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Block &amp; Type Selection</h2>
                     </div>
 
-                    <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+                    <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                         <div>
-                            <InputLabel for="block" value="Select Block" class="label" />
-                            <select id="block" class="input mt-1" v-model="form.society_id" required>
+                            <InputLabel for="block" value="Select Block" />
+                            <select id="block" class="input" v-model="form.society_id" required>
                                 <option value="" disabled>Select a block...</option>
                                 <option v-for="block in blocks" :key="block.id" :value="block.id">
                                     {{ block.name }}
                                 </option>
                             </select>
-                            <InputError class="mt-1.5" :message="form.errors.society_id" />
+                            <InputError class="mt-1" :message="form.errors.society_id" />
                         </div>
 
                         <div>
-                            <InputLabel for="sub_option_1" value="Select File Type" class="label" />
-                            <select id="sub_option_1" class="input mt-1" v-model="form.sub_option_1" required>
+                            <InputLabel for="sub_option_1" value="Select File Type" />
+                            <select id="sub_option_1" class="input" v-model="form.sub_option_1" required>
                                 <option value="" disabled>Select File Type</option>
                                 <option v-for="option in fileTypeOptions" :key="option.value" :value="option.value">
                                     {{ option.label }}
                                 </option>
                             </select>
-                            <InputError class="mt-1.5" :message="form.errors.sub_option_1" />
+                            <InputError class="mt-1" :message="form.errors.sub_option_1" />
                         </div>
 
                         <div>
-                            <InputLabel for="sub_option_2" value="Select Head Type" class="label" />
-                            <select id="sub_option_2" class="input mt-1" v-model="form.sub_option_2">
+                            <InputLabel for="sub_option_2" value="Select Head Type" />
+                            <select id="sub_option_2" class="input" v-model="form.sub_option_2">
                                 <option value="" disabled>Select option...</option>
                                 <option v-for="option in HeadTypeOptions" :key="option.value" :value="option.value">
                                     {{ option.label }}
                                 </option>
                             </select>
-                            <InputError class="mt-1.5" :message="form.errors.sub_option_2" />
+                            <InputError class="mt-1" :message="form.errors.sub_option_2" />
                         </div>
                     </div>
                 </div>
 
                 <template v-if="form.society_id">
-                    <!-- Section 2: App Details (From) -->
-                    <div class="card overflow-hidden">
-                        <div
-                            class="px-8 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="h-8 w-8 rounded-lg flex items-center justify-center text-white"
-                                    style="background: var(--color-primary);">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                    </svg>
-                                </div>
-                                <h2 class="text-base font-semibold text-slate-800">App Details</h2>
-                            </div>
+                <!-- Main 2-Column Workspace: Left = App + Client, Right = Merge To -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                    <!-- App Details (From) -->
+                    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden xl:col-span-5">
+                        <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center gap-2">
+                            <span class="h-5 w-1 rounded-full" style="background: var(--color-primary);"></span>
+                            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">App Details</h2>
                         </div>
 
-                        <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            <div class="col-span-full lg:col-span-1">
-                                <InputLabel for="registration_no" value="App *" class="label" />
-                                <div class="relative mt-1">
-                                    <span
-                                        class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                    </span>
-                                    <TextInput id="registration_no" type="text" class="pl-10 mt-0"
-                                        style="padding-right: 2.5rem;" v-model="form.registration_no"
-                                        @keydown="onSearchFromKeydown" :disabled="isFetching"
-                                        placeholder="Type and press Enter or Click Search..." required />
-                                    <button v-if="!isFetching" type="button" @click="fetchFromAppData"
-                                        class="absolute right-2 top-1/2 -translate-y-1/2 flex items-center text-slate-400 hover:text-indigo-500">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                        </svg>
-                                    </button>
-                                    <span v-else class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
-                                        <svg class="animate-spin h-5 w-5 text-indigo-500"
-                                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke="currentColor" stroke-width="2">
-                                            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                                        </svg>
-                                    </span>
+                        <div class="p-4 sm:p-5 space-y-4">
+                            <!-- Active Inputs -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <InputLabel for="registration_no" value="App *" />
+                                    <div class="relative">
+                                        <span
+                                            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                        </span>
+                                        <TextInput id="registration_no" type="text"
+                                            style="padding-left: 2.2rem; padding-right: 2.2rem;"
+                                            v-model="form.registration_no" @keydown="onSearchFromKeydown"
+                                            :disabled="isFetching"
+                                            placeholder="Type and press Enter or Click Search..." required />
+                                        <button v-if="!isFetching" type="button" @click="fetchFromAppData"
+                                            class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center text-slate-400 hover:text-indigo-600 transition"
+                                            title="Search App">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                            </svg>
+                                        </button>
+                                        <span v-else class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center">
+                                            <svg class="animate-spin h-4 w-4 text-indigo-500"
+                                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke="currentColor" stroke-width="2">
+                                                <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                                            </svg>
+                                        </span>
+                                    </div>
+                                    <InputError class="mt-1" :message="form.errors.registration_no" />
                                 </div>
-                                <InputError class="mt-1.5" :message="form.errors.registration_no" />
-                            </div>
 
-                            <!-- From App No with Verify -->
-                            <div class="col-span-full lg:col-span-1">
-                                <InputLabel for="from_app_no" value="From App No *" class="label" />
-                                <div class="relative mt-1">
-                                    <TextInput id="from_app_no" type="text" class="mt-0" v-model="form.from_app_no"
+                                <div>
+                                    <InputLabel for="from_app_no" value="From App No *" />
+                                    <TextInput id="from_app_no" type="text" v-model="form.from_app_no"
                                         placeholder="Form No" required />
+                                    <InputError class="mt-1" :message="form.errors.from_app_no" />
                                 </div>
-                                <InputError class="mt-1.5" :message="form.errors.from_app_no" />
                             </div>
 
-                            <div>
-                                <InputLabel for="from_security_code" value="From Security Code" class="label" />
-                                <TextInput id="from_security_code" type="text" class="mt-1 bg-slate-50"
-                                    v-model="form.from_security_code" readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="from_size" value="From Size" class="label" />
-                                <TextInput id="from_size" type="text" class="mt-1 bg-slate-50" v-model="form.from_size"
-                                    readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="client_name" value="Client Name" class="label" />
-                                <TextInput id="client_name" type="text" class="mt-1 bg-slate-50"
-                                    v-model="form.client_name" readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="client_cnic" value="Client CNIC" class="label" />
-                                <TextInput id="client_cnic" type="text" class="mt-1 font-mono bg-slate-50"
-                                    v-model="form.client_cnic" readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="app_type" value="App Type" class="label" />
-                                <TextInput id="app_type" type="text" class="mt-1 bg-slate-50" v-model="form.app_type"
-                                    readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="payment_plan_plot_price" value="Payment Plan Plot Price"
-                                    class="label" />
-                                <TextInput id="payment_plan_plot_price" type="number" step="0.01"
-                                    class="mt-1 bg-slate-50" v-model="form.payment_plan_plot_price" readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="payment_plan_live_id" value="Payment Plan Live ID" class="label" />
-                                <TextInput id="payment_plan_live_id" type="text" class="mt-1 bg-slate-50"
-                                    v-model="form.payment_plan_live_id" readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="payment_plan_down_payment" value="Payment Plan Down Payment"
-                                    class="label" />
-                                <TextInput id="payment_plan_down_payment" type="number" step="0.01"
-                                    class="mt-1 bg-slate-50" v-model="form.payment_plan_down_payment" readonly
-                                    disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="ledger_down_payment" value="Ledger Down Payment" class="label" />
-                                <TextInput id="ledger_down_payment" type="number" step="0.01" class="mt-1"
-                                    v-model="form.ledger_down_payment" disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="ledger_plot_price" value="Ledger Plot Price" class="label" />
-                                <TextInput id="ledger_plot_price" type="number" step="0.01" class="mt-1"
-                                    v-model="form.ledger_plot_price" disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="sum_payment" value="Sum Payment" class="label" />
-                                <TextInput id="sum_payment" type="number" step="0.01" class="mt-1"
-                                    v-model="form.sum_payment" disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="received_downpayment" value="Received Downpayment" class="label" />
-                                <TextInput id="received_downpayment" type="number" step="0.01" class="mt-1"
-                                    v-model="form.received_downpayment" disabled />
+                            <!-- Fetched Summary Tiles -->
+                            <div class="rounded-lg bg-slate-50/80 border border-slate-200/70 p-3">
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">
+                                    <div>
+                                        <span class="info-label">From Security Code</span>
+                                        <div class="info-value">{{ form.from_security_code || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">From Size</span>
+                                        <div class="info-value">{{ form.from_size || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Client Name</span>
+                                        <div class="info-value">{{ form.client_name || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Client CNIC</span>
+                                        <div class="info-value font-mono">{{ form.client_cnic || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">App Type</span>
+                                        <div class="info-value">{{ form.app_type || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Payment Plan Plot Price</span>
+                                        <div class="info-value">{{ form.payment_plan_plot_price || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Payment Plan Live ID</span>
+                                        <div class="info-value">{{ form.payment_plan_live_id || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Payment Plan Down Payment</span>
+                                        <div class="info-value">{{ form.payment_plan_down_payment || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Ledger Down Payment</span>
+                                        <div class="info-value">{{ form.ledger_down_payment || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Ledger Plot Price</span>
+                                        <div class="info-value">{{ form.ledger_plot_price || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Sum Payment</span>
+                                        <div class="info-value text-emerald-700">{{ form.sum_payment || '—' }}</div>
+                                    </div>
+                                    <div>
+                                        <span class="info-label">Received Downpayment</span>
+                                        <div class="info-value text-emerald-700">{{ form.received_downpayment || '—' }}</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Section 3: Merge To Details -->
-                    <div class="card overflow-hidden mb-8">
-                        <div
-                            class="px-8 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="h-8 w-8 rounded-lg flex items-center justify-center text-white"
-                                    style="background: var(--color-primary);">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                                    </svg>
-                                </div>
-                                <h2 class="text-base font-semibold text-slate-800">Merge To Details</h2>
+                    <!-- Merge To Details -->
+                    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden xl:col-span-7">
+                        <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="h-5 w-1 rounded-full" style="background: var(--color-primary);"></span>
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Merge To Details</h2>
+                                <span class="px-2 py-0.5 text-[11px] rounded-full bg-slate-100 text-slate-700 font-semibold">
+                                    {{ form.merge_to_details.length }}
+                                </span>
                             </div>
+
+                            <button type="button" @click="addMergeToDetail"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
+                                style="background-color: #378737;">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                <span>Add Detail</span>
+                            </button>
                         </div>
 
-                        <div class="p-6 space-y-6 bg-slate-50/30">
+                        <div class="p-4 space-y-3 bg-slate-50/50">
                             <div v-for="(detail, index) in form.merge_to_details" :key="index"
-                                class="relative rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:shadow-md">
+                                class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
 
-                                <!-- Inner Header for each detail -->
-                                <div class="absolute top-4 right-4 flex items-center gap-2">
-                                    <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-1 rounded-md"
-                                        style="color: #2b33f8;">Detail #{{ index + 1 }}</span>
+                                <div class="flex items-center justify-between">
+                                    <span
+                                        class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                        Detail #{{ index + 1 }}
+                                    </span>
                                     <button v-if="form.merge_to_details.length > 1" type="button"
                                         @click="removeMergeToDetail(index)"
-                                        class="text-slate-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-md transition"
-                                        style="color:red" title="Remove Detail">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        class="inline-flex items-center gap-1 text-xs font-medium text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded-md transition"
+                                        title="Remove Detail">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                         </svg>
+                                        <span>Remove</span>
                                     </button>
                                 </div>
 
-                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
-                                    <!-- Merge To No with Verify -->
-                                    <div class="col-span-full lg:col-span-1">
-                                        <InputLabel :for="'merge_to_' + index" value="Merge To *" class="label" />
-                                        <div class="relative mt-1">
+                                <!-- Target Inputs -->
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                    <div>
+                                        <InputLabel :for="'merge_to_' + index" value="Merge To *" />
+                                        <div class="relative">
                                             <span
-                                                class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                                <svg class="h-4 w-4" fill="none" stroke="currentColor"
-                                                    viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        stroke-width="2"
+                                                class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                                 </svg>
                                             </span>
-                                            <TextInput :id="'merge_to_' + index" type="text" class="pl-10 mt-0"
-                                                style="padding-right: 2.5rem;" v-model="detail.merge_to"
-                                                @keydown="onSearchToKeydown($event, index)"
+                                            <TextInput :id="'merge_to_' + index" type="text"
+                                                style="padding-left: 2.2rem; padding-right: 2rem;"
+                                                v-model="detail.merge_to" @keydown="onSearchToKeydown($event, index)"
                                                 :disabled="isFetchingMergeTo[index] || form.from_size === ''"
                                                 placeholder="Type and press Enter..." required />
                                             <span v-if="isFetchingMergeTo[index]"
-                                                class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
-                                                <svg class="animate-spin h-5 w-5 text-indigo-500"
+                                                class="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center">
+                                                <svg class="animate-spin h-4 w-4 text-indigo-500"
                                                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                                     stroke="currentColor" stroke-width="2">
                                                     <path d="M21 12a9 9 0 1 1-6.219-8.56" />
                                                 </svg>
                                             </span>
                                         </div>
-                                        <InputError class="mt-1.5"
+                                        <InputError class="mt-1"
                                             :message="form.errors[`merge_to_details.${index}.merge_to`]" />
                                     </div>
 
-                                    <div class="col-span-full lg:col-span-1">
-                                        <InputLabel :for="'merge_to_no_' + index" value="Merge To No *" class="label" />
-                                        <div class="relative mt-1">
-                                            <TextInput :id="'merge_to_no_' + index" type="text" class="pl-10 mt-0"
-                                                style="padding-right: 2.5rem;" v-model="detail.merge_to_no" required />
-                                        </div>
-                                        <InputError class="mt-1.5"
+                                    <div>
+                                        <InputLabel :for="'merge_to_no_' + index" value="Merge To No *" />
+                                        <TextInput :id="'merge_to_no_' + index" type="text"
+                                            v-model="detail.merge_to_no" required />
+                                        <InputError class="mt-1"
                                             :message="form.errors[`merge_to_details.${index}.merge_to_no`]" />
                                     </div>
+                                </div>
 
-                                    <div>
-                                        <InputLabel :for="'to_security_code_' + index" value="Security Code"
-                                            class="label" />
-                                        <TextInput :id="'to_security_code_' + index" type="text"
-                                            class="mt-1 bg-slate-50" v-model="detail.to_security_code" readonly
-                                            disabled />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel :for="'ledger_amount_' + index" value="Ledger Amount"
-                                            class="label" />
-                                        <TextInput :id="'ledger_amount_' + index" type="number" step="0.01" class="mt-1"
-                                            readonly disabled v-model="detail.ledger_amount" />
-                                    </div>
-
-                                    <div>
-                                        <InputLabel :for="'to_payment_plan_down_payment_' + index"
-                                            value="Payment Plan Down Payment" class="label" />
-                                        <TextInput :id="'to_payment_plan_down_payment_' + index" type="number"
-                                            step="0.01" class="mt-1 bg-slate-50"
-                                            v-model="detail.to_payment_plan_down_payment" readonly disabled />
+                                <!-- Fetched Summary Tiles -->
+                                <div class="rounded-lg bg-slate-50/80 border border-slate-200/70 p-3">
+                                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2.5">
+                                        <div>
+                                            <span class="info-label">Security Code</span>
+                                            <div class="info-value">{{ detail.to_security_code || '—' }}</div>
+                                        </div>
+                                        <div>
+                                            <span class="info-label">Ledger Amount</span>
+                                            <div class="info-value text-emerald-700">{{ detail.ledger_amount || '—' }}</div>
+                                        </div>
+                                        <div>
+                                            <span class="info-label">Payment Plan Down Payment</span>
+                                            <div class="info-value">{{ detail.to_payment_plan_down_payment || '—' }}</div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Add Button at the bottom of the main card -->
-                        <div class="flex justify-end p-4 border-t border-slate-100 bg-slate-50/50">
-                            <button type="button" @click="addMergeToDetail"
-                                style="background-color: #378737; color: #fff;"
-                                class="btn-secondary flex items-center gap-2 bg-white hover:bg-slate-50">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M12 4v16m8-8H4"></path>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Section 3: Client Details -->
-                    <div class="card overflow-hidden">
-                        <div
-                            class="px-8 py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="h-8 w-8 rounded-lg flex items-center justify-center text-white"
-                                    style="background: var(--color-primary);">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                                    </svg>
-                                </div>
-                                <h2 class="text-base font-semibold text-slate-800">Client Details</h2>
-                            </div>
-                        </div>
-
-                        <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-                            <div>
-                                <InputLabel for="box_no" value="Box No" class="label" />
-                                <TextInput id="box_no" type="text" class="mt-1 font-semibold text-slate-900 bg-slate-50"
-                                    v-model="form.box_no" readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="tracking_code" value="Tracking Code" class="label" />
-                                <TextInput id="tracking_code" type="text"
-                                    class="mt-1 font-mono font-semibold text-slate-900 bg-slate-50"
-                                    v-model="form.tracking_code" readonly disabled />
-                            </div>
-
-                            <div>
-                                <InputLabel for="dealer_id" value="Dealer Name *" class="label" />
-                                <select id="dealer_id" class="input mt-1" v-model="form.dealer_id" required>
-                                    <option value="" disabled>Select Dealer</option>
-                                    <option v-for="dealer in dealers" :key="dealer.id" :value="dealer.id">
-                                        {{ dealer.name }}
-                                    </option>
-                                </select>
-                                <InputError class="mt-1.5" :message="form.errors.dealer_id" />
-                            </div>
-
-                            <div>
-                                <InputLabel for="dealer_phone" value="Dealer Phone" class="label" />
-                                <TextInput id="dealer_phone" type="text" class="mt-1" v-model="form.dealer_phone" />
-                            </div>
-
-                            <div>
-                                <InputLabel for="submitter_cnic" value="Submitter CNIC" class="label" />
-                                <TextInput id="submitter_cnic" type="text" class="mt-1 font-mono"
-                                    v-model="form.submitter_cnic" @input="formatCnic($event, 'submitter_cnic')"
-                                    placeholder="00000-0000000-0" />
-                            </div>
-                        </div>
-
-                        <!-- Form Actions -->
-                        <div class="flex items-center justify-end gap-4 pt-4 pb-12 mr-7">
-                            <Link :href="route('aprs.index')" class="btn-secondary btn-lg">
+                        <!-- Bottom Action Bar -->
+                        <div class="px-5 py-3 flex items-center justify-end gap-2.5 xl:col-span-7">
+                            <Link :href="route('aprs.index')" class="btn-secondary">
                                 Cancel
                             </Link>
-
-                            <button type="submit" :disabled="form.processing" class="btn-primary btn-lg min-w-[160px]">
-                                <svg v-if="form.processing" class="animate-spin -ml-1 mr-2 h-5 w-5 text-white"
+                            <button type="submit" :disabled="form.processing" class="btn-primary min-w-[140px]">
+                                <svg v-if="form.processing" class="animate-spin -ml-0.5 mr-1.5 h-4 w-4 text-white"
                                     fill="none" viewBox="0 0 24 24">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
                                         stroke-width="4"></circle>
@@ -433,8 +352,100 @@ const {
                         </div>
                     </div>
 
+                    <!-- Client Details -->
+                    <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden xl:col-span-5">
+                        <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="h-5 w-1 rounded-full" style="background: var(--color-primary);"></span>
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Client Details</h2>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                                    Box No: {{ form.box_no || '—' }}
+                                </span>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
+                                    Tracking Code: <span class="font-mono">{{ form.tracking_code || '—' }}</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                            <div>
+                                <InputLabel for="dealer_id" value="Dealer Name *" />
+                                <select id="dealer_id" class="input" v-model="form.dealer_id" required>
+                                    <option value="" disabled>Select Dealer</option>
+                                    <option v-for="dealer in dealers" :key="dealer.id" :value="dealer.id">
+                                        {{ dealer.name }}
+                                    </option>
+                                </select>
+                                <InputError class="mt-1" :message="form.errors.dealer_id" />
+                            </div>
+
+                            <div>
+                                <InputLabel for="dealer_phone" value="Dealer Phone" />
+                                <TextInput id="dealer_phone" type="text" v-model="form.dealer_phone" />
+                            </div>
+
+                            <div>
+                                <InputLabel for="submitter_cnic" value="Submitter CNIC" />
+                                <TextInput id="submitter_cnic" type="text" class="font-mono"
+                                    v-model="form.submitter_cnic" @input="formatCnic($event, 'submitter_cnic')"
+                                    placeholder="00000-0000000-0" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 </template>
             </form>
         </div>
     </AuthenticatedLayout>
 </template>
+
+<style scoped>
+.apr-form :deep(.label) {
+    margin-bottom: 0.25rem;
+    font-size: 0.7rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #475569;
+}
+
+.apr-form :deep(.input) {
+    height: 2.35rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    border-radius: 0.5rem;
+    border-color: #cbd5e1;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.apr-form :deep(.input:hover:not(:disabled)) {
+    transform: none;
+    border-color: #94a3b8;
+}
+
+.apr-form :deep(.input:focus) {
+    transform: none;
+    border-color: var(--color-primary, #3b71ca);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.14);
+}
+
+.info-label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #64748b;
+    line-height: 1rem;
+}
+
+.info-value {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.25rem;
+}
+</style>
