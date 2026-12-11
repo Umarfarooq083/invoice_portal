@@ -111,7 +111,7 @@ class AprController extends Controller
             'reg_no' => 'required',
             'society_id' => 'required'
         ]);
-
+        
         if ($request->is_open == '3') {
             // Form Search
             $form = \App\Models\Form::where('inv_reg_no', $request->reg_no)

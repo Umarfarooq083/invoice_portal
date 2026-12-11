@@ -10,6 +10,7 @@ const props = defineProps({
     blocks: Array,
     box_no: String,
     dealers: Array,
+    aprRules: Object,
 });
 
 const {
@@ -61,8 +62,10 @@ const {
                                         d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                 </svg>
                             </div>
-                            <h2 class="text-base font-semibold text-slate-800">Block & Type Selection</h2>
+                            <h2 class="text-base font-semibold text-slate-800">Block & Type Selection </h2>
                         </div>
+                        <h2 v-if="form.balance_amount" class="text-base font-semibold text-slate-800">Balance: {{
+                            form.balance_amount }} </h2>
                     </div>
 
                     <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

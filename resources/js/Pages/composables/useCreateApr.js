@@ -27,6 +27,7 @@ export function useCreateApr(props) {
         ledger_plot_price: 0,
         sum_payment: 0,
         received_downpayment: 0,
+        balance_amount: 0,
         // --- Merge To ---
         merge_to_details: [
             {
@@ -82,6 +83,7 @@ export function useCreateApr(props) {
         form.ledger_plot_price = 0;
         form.sum_payment = 0;
         form.received_downpayment = 0;
+        form.balance_amount = 0;
         form.merge_to_details = [
             {
                 merge_to: '',
@@ -131,7 +133,7 @@ export function useCreateApr(props) {
                 if (data && (response.data.success !== false)) {
                     if (data.reg_no) form.from_app_no = data.reg_no;
                     if (data.security_code) form.from_security_code = data.security_code;
-                    if (data.marla_display_size) form.from_size = data.marla_display_size;
+                    if (data.marla_display_size || data.plot_size_title) form.from_size = data.marla_display_size || data.plot_size_title;
                     if (data.member_name) form.client_name = data.member_name;
                     if (data.client_cnic) form.client_cnic = data.client_cnic;
                     if (data.plot_type_title) form.app_type = data.plot_type_title;
@@ -142,6 +144,12 @@ export function useCreateApr(props) {
                     if (data.legder_plot_price) form.ledger_plot_price = data.legder_plot_price;
                     if (data.sum_payment) form.sum_payment = data.sum_payment;
                     if (data.received_downpayment) form.received_downpayment = data.received_downpayment;
+                    console.log('umar farooq =>', data)
+                    const ledgerAmount = parseFloat(data.legder_plot_price ?? 0) || 0;
+                    const percentage = parseFloat(props.aprRules?.[form.society_id] ?? 0) || 0;
+                    const downPayment = parseFloat(data.payment_plan_down_payment ?? data.legder_down_payment ?? 0) || 0;
+                    const percentageAmount = (ledgerAmount * percentage) / 100;
+                    form.balance_amount = Number((percentageAmount - downPayment).toFixed(2));
                 } else {
                     alert(response.data?.message || 'Data not found. Please check the Reg No.');
                 }
@@ -167,6 +175,7 @@ export function useCreateApr(props) {
     const fetchMergeToData = (index) => {
         const detail = form.merge_to_details[index];
         if (!detail.merge_to) return;
+        const oldLedgerAmount = detail.ledger_amount ? Number(detail.ledger_amount) : 0;
         isFetchingMergeTo.value[index] = true;
 
         axios.get(route('aprs.fetch-merge-to-data'), {
@@ -197,19 +206,44 @@ export function useCreateApr(props) {
                         return;
                     }
 
+                    const mergingFee = toSizeNum > 0 ? toSizeNum * 1000 : 0;
+                    const newLedgerAmount = data.payment_plan_down_payment_gen
+                        ? Number(data.payment_plan_down_payment_gen) - mergingFee
+                        : 0;
+
+                    const availableBalance = (Number(form.balance_amount) || 0) + oldLedgerAmount;
+                    const nextBalance = availableBalance - newLedgerAmount;
+
+                    if (nextBalance < 0) {
+                        alert('Insufficient balance! Balance cannot be less than 0.');
+                        detail.merge_to = '';
+                        detail.merge_to_no = '';
+                        detail.to_security_code = '';
+                        detail.to_size = '';
+                        detail.merge_app_type = '';
+                        detail.to_payment_plan_plot_price = '';
+                        detail.to_payment_plan_live_id = '';
+                        detail.to_payment_plan_down_payment = '';
+                        detail.merging_fee = '';
+                        detail.ledger_amount = '';
+                        form.balance_amount = Number(availableBalance.toFixed(2));
+                        return;
+                    }
+
                     if (data.reg_no) detail.merge_to_no = data.reg_no;
                     if (data.security_code) detail.to_security_code = data.security_code;
                     if (data.marla_display_size) {
                         detail.to_size = data.marla_display_size;
                         if (toSizeNum > 0) {
-                            detail.merging_fee = toSizeNum * 1000;
+                            detail.merging_fee = mergingFee;
                         }
                     }
                     if (data.plot_type_title) detail.merge_app_type = data.plot_type_title;
                     if (data.payment_plan_plot_price_gen) detail.to_payment_plan_plot_price = data.payment_plan_plot_price_gen;
                     if (data.payment_plan_id) detail.to_payment_plan_live_id = data.payment_plan_id;
                     if (data.payment_plan_down_payment_gen) detail.to_payment_plan_down_payment = data.payment_plan_down_payment_gen;
-                    if (data.payment_plan_down_payment_gen) detail.ledger_amount = data.payment_plan_down_payment_gen - detail.merging_fee;
+                    if (data.payment_plan_down_payment_gen) detail.ledger_amount = newLedgerAmount;
+                    form.balance_amount = Number(nextBalance.toFixed(2));
                 } else {
                     alert(response.data?.message || 'Data not found. Please check the Reg No.');
                 }
@@ -236,6 +270,10 @@ export function useCreateApr(props) {
     };
 
     const addMergeToDetail = () => {
+        if ((Number(form.balance_amount) || 0) <= 0) {
+            alert('Balance is 0. You cannot merge more files.');
+            return;
+        }
         form.merge_to_details.push({
             merge_to: '',
             merge_to_no: '',
@@ -252,6 +290,10 @@ export function useCreateApr(props) {
 
     const removeMergeToDetail = (index) => {
         if (form.merge_to_details.length > 1) {
+            const detailToRemove = form.merge_to_details[index];
+            if (detailToRemove?.ledger_amount) {
+                form.balance_amount = Number(((Number(form.balance_amount) || 0) + Number(detailToRemove.ledger_amount)).toFixed(2));
+            }
             form.merge_to_details.splice(index, 1);
         }
     };
