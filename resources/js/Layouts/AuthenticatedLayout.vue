@@ -91,10 +91,7 @@ function isActive(routeName) {
                 <!-- Logo -->
                 <div class="flex h-16 shrink-0 items-center gap-2.5 px-5 border-b border-[#2a3447]">
                     <Link :href="route('dashboard')" class="flex items-center gap-2.5 min-w-0">
-                        <div class="h-9 w-9 flex-shrink-0 flex items-center justify-center rounded-lg"
-                            style="background: #3b71ca;">
-                            <ApplicationLogo class="h-5 w-5 fill-white" />
-                        </div>
+                            <ApplicationLogo class="h-9 w-9 shrink-0" />
                         <span v-if="!sidebarCollapsed" class="text-base font-bold text-white truncate">
                             Invoice Portal
                         </span>

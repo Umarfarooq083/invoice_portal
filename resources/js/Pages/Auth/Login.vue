@@ -6,6 +6,7 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { ref } from 'vue';
 
 defineProps({
     canResetPassword: {
@@ -21,6 +22,8 @@ const form = useForm({
     password: '',
     remember: false,
 });
+
+const showPassword = ref(false);
 
 const submit = () => {
     form.post(route('login'), {
@@ -76,22 +79,39 @@ const submit = () => {
                         </div>
                         <TextInput
                             id="password"
-                            type="password"
-                            class="pl-11"
+                            :type="showPassword ? 'text' : 'password'"
+                            class="pl-11 pr-11"
                             v-model="form.password"
                             required
                             autocomplete="current-password"
                             placeholder="••••••••"
                         />
+                        <button
+                            type="button"
+                            @click="showPassword = !showPassword"
+                            class="absolute inset-y-0 right-0 z-10 flex w-11 items-center justify-center text-dark-400 transition-colors hover:text-[#3b71ca]"
+                            :title="showPassword ? 'Hide password' : 'Show password'"
+                            :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                        >
+                        <svg v-if="!showPassword" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4l16 16" />
+                        </svg>
+                        <svg v-else class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                        </svg>
+                        </button>
                     </div>
                     <InputError class="mt-2" :message="form.errors.password" />
                 </div>
             </div>
 
             <div class="mt-6 flex items-center justify-between">
-                <label class="flex items-start gap-2 cursor-pointer">
+                <label class="flex items-baseline gap-2 cursor-pointer">
                     <div class="mt-0.5">
-                        <Checkbox name="remember" v-model:checked="form.remember" />
+                        <Checkbox name="remember" v-model:checked="form.remember" style="color: #3b71ca" />
                     </div>
                     <span class="text-sm text-dark-700">Remember me</span>
                 </label>
@@ -99,7 +119,7 @@ const submit = () => {
                 <Link
                     v-if="canResetPassword"
                     :href="route('password.request')"
-                    class="text-sm font-medium text-primary-600 hover:text-primary-700 transition-colors"
+                    class="text-sm font-medium text-[#3b71ca] hover:text-[#3260ab] transition-colors"
                 >
                     Forgot your password?
                 </Link>
@@ -107,7 +127,8 @@ const submit = () => {
 
             <div class="mt-8">
                 <PrimaryButton
-                    class="w-full btn-lg btn-primary"
+                    class="w-full btn-lg btn-primary hover:!bg-[#3260ab]"
+                    style="background-color: #3b71ca; border-color: #3b71ca"
                     :class="{ 'opacity-60': form.processing }"
                     :disabled="form.processing"
                 >
@@ -126,7 +147,7 @@ const submit = () => {
                 Don't have an account?
                 <Link
                     :href="route('register')"
-                    class="font-semibold text-primary-600 hover:text-primary-700 transition-colors"
+                    class="font-semibold text-[#3b71ca] hover:text-[#3260ab] transition-colors"
                 >
                     Create an account
                 </Link>
